@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders &amp; Tracking — Star Men's Park</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/common.js" defer></script>
+  <script defer>
+    async function loadOrdersPage() {
+      const box = document.getElementById('ordersContainer');
+      if (!SMP.user) {
+        box.innerHTML = `<div class="bag-card"><p class="muted">Please <a href="#" onclick="openModal('authModal');return false;" style="color:#1d4ed8;font-weight:700;">login</a> to view and track your orders.</p></div>`;
+        return;
+      }
+      const data = await api('/api/orders');
+      if (!data.orders.length) {
+        box.innerHTML = `<div class="bag-card"><p class="muted">No orders placed yet. <a href="shop.html" style="color:#1d4ed8;font-weight:700;">Start shopping →</a></p></div>`;
+        return;
+      }
+      box.innerHTML = data.orders.map((o) => `
+        <div class="bag-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h3>Order #${o.id} • ₹${o.total_amount.toLocaleString('en-IN')}</h3>
+              <small class="muted">Razorpay ID: ${o.razorpay_payment_id || 'Pending'} (${o.payment_method || 'UPI'}) • ${o.created_at}</small>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="product-badge" style="position:static;background:var(--success);color:#fff;">${o.status}</span>
+              <button class="btn-outline" style="padding:6px 12px;font-size:0.8rem;" onclick="window.print()">Print Invoice</button>
+            </div>
+          </div>
+          <div class="timeline">
+            <div class="tl-step"><div class="tl-dot">✓</div>Order Placed</div>
+            <div class="tl-step"><div class="tl-dot">✓</div>Packed</div>
+            <div class="tl-step"><div class="tl-dot">✓</div>Shipped</div>
+            <div class="tl-step"><div class="tl-dot">★</div>Arriving Soon</div>
+          </div>
+          <div class="muted">Delivering to: <strong>${o.shipping_name}</strong> (${o.shipping_phone}) — ${o.shipping_address}</div>
+          ${o.discount_amount > 0 ? `<div style="color:var(--success);font-size:0.86rem;">Promo ${o.coupon_code} Applied: Saved ₹${o.discount_amount}</div>` : ''}
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:8px;">
+            ${o.items.map((i) => `
+              <div style="display:flex;gap:12px;align-items:center;border:1px solid var(--border);padding:10px;border-radius:10px;">
+                <img src="${i.image_url}" alt="${i.name}" style="width:58px;height:58px;border-radius:8px;object-fit:cover;" />
+                <div>
+                  <a href="product.html?id=${i.product_id}" style="font-weight:700;font-size:0.9rem;">${i.name}</a>
+                  <div class="muted">Size ${i.size} × ${i.quantity} • ₹${i.price_at_purchase}</div>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`).join('');
+    }
+    window.onAuthChanged = loadOrdersPage;
+    document.addEventListener('DOMContentLoaded', async () => { await initCommon(); await loadOrdersPage(); });
+  </script>
+</head>
+<body>
+  <div id="siteHeader"></div>
+  <main class="container" style="padding:32px 24px 64px;">
+    <h1 style="font-family:var(--font-display);font-size:2.2rem;margin-bottom:20px;">My Orders &amp; Tracking</h1>
+    <div id="ordersContainer" style="display:flex;flex-direction:column;gap:20px;"></div>
+  </main>
+  <div id="siteFooter"></div>
+</body>
+</html>

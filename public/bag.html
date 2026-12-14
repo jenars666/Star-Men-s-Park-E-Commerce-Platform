@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping Bag &amp; Checkout — Star Men's Park</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/bag.js" defer></script>
+</head>
+<body>
+  <div id="siteHeader"></div>
+
+  <div class="steps-bar">
+    <span class="step-active">1. SHOPPING BAG</span>
+    <span>———</span>
+    <span class="step-active">2. DELIVERY ADDRESS</span>
+    <span>———</span>
+    <span class="step-active">3. RAZORPAY PAYMENT</span>
+  </div>
+
+  <main class="container">
+    <div class="bag-layout">
+      <!-- Left Column: Bag Items + Delivery Address -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="bag-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 style="font-family:var(--font-display);font-size:1.7rem;">Your Shopping Bag (<span id="bagTitleCount">0</span>)</h2>
+            <button class="btn-outline" style="padding:6px 12px;font-size:0.8rem;" onclick="clearWholeBag()">Clear Bag</button>
+          </div>
+          <div id="bagItemsList" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
+
+        <div class="bag-card">
+          <h3>Delivery Address</h3>
+          <div id="savedAddresses" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <form id="checkoutForm" class="form-stack" style="padding:0;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <label>Recipient Name<input type="text" id="shipName" required /></label>
+              <label>Phone Number<input type="tel" id="shipPhone" required /></label>
+            </div>
+            <label>Full Delivery Address<textarea id="shipAddress" rows="2" required placeholder="House/Flat No, Street, City, PIN"></textarea></label>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Column: Price Summary & Razorpay -->
+      <div class="bag-card" style="position:sticky;top:90px;">
+        <h3>Price Details</h3>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="couponInput" placeholder="Coupon (STAR10 or WELCOME200)" style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:8px;" />
+          <button class="btn-outline" type="button" onclick="applyBagCoupon()">Apply</button>
+        </div>
+        <small id="couponStatus" class="muted"></small>
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:0.92rem;">
+          <div style="display:flex;justify-content:space-between;"><span>Total MRP</span><span id="sumMrp">₹0</span></div>
+          <div style="display:flex;justify-content:space-between;color:var(--success);"><span>Discount on MRP</span><span id="sumMrpDisc">-₹0</span></div>
+          <div style="display:flex;justify-content:space-between;color:var(--success);" class="hidden" id="sumCouponRow"><span>Coupon Discount</span><span id="sumCouponDisc">-₹0</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>Express Shipping</span><span style="color:var(--success);">FREE</span></div>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;font-size:1.1rem;font-weight:700;">
+            <span>Total Payable</span><span id="sumPayable">₹0</span>
+          </div>
+        </div>
+
+        <div>
+          <strong style="font-size:0.84rem;display:block;margin-bottom:8px;">PAYMENT METHOD (RAZORPAY)</strong>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem;">
+            <label style="display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
+              <input type="radio" name="payMethod" value="UPI" checked /> UPI (GPay / PhonePe / Paytm)
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
+              <input type="radio" name="payMethod" value="CARD" /> Credit / Debit Card
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
+              <input type="radio" name="payMethod" value="NETBANKING" /> NetBanking
+            </label>
+          </div>
+        </div>
+
+        <button class="btn-gold full-width" style="padding:13px;" onclick="placeRazorpayOrder()">Place Order &amp; Pay</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Razorpay Simulator Modal -->
+  <div class="modal" id="rzpSimModal">
+    <div class="modal-card">
+      <div class="rzp-banner">
+        <div><small>RAZORPAY TEST MODE</small><h3>Star Men's Park</h3></div>
+        <strong id="rzpSimAmount">₹0</strong>
+      </div>
+      <div class="form-stack">
+        <p class="muted" id="rzpSimMeta"></p>
+        <div id="rzpSimMethodBox" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:0.9rem;"></div>
+        <button class="btn-rzp full-width" id="rzpSimPayBtn">Verify &amp; Complete Payment</button>
+        <button class="btn-outline full-width" onclick="closeModals()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="siteFooter"></div>
+</body>
+</html>

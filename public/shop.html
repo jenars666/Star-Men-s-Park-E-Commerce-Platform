@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Menswear — Star Men's Park</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/common.js" defer></script>
+  <script src="js/shop.js" defer></script>
+</head>
+<body>
+  <div id="siteHeader"></div>
+
+  <div class="container">
+    <div style="padding:20px 0 0;font-size:0.86rem;" class="muted">
+      <a href="index.html">Home</a> / <strong id="shopBreadcrumb" style="color:var(--obsidian);">All Menswear</strong>
+    </div>
+
+    <div class="shop-layout">
+      <!-- Left Faceted Filter Sidebar -->
+      <aside class="filter-sidebar">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="font-size:1rem;">FILTERS</h3>
+          <button class="btn-outline" style="padding:4px 10px;font-size:0.78rem;" onclick="clearAllFilters()">Clear All</button>
+        </div>
+
+        <div class="filter-group">
+          <h4>Category</h4>
+          <div class="filter-list" id="filterCategory">
+            <label><input type="radio" name="fCat" value="All" checked /> All Categories</label>
+            <label><input type="radio" name="fCat" value="Shirts" /> Shirts</label>
+            <label><input type="radio" name="fCat" value="Trousers" /> Trousers</label>
+            <label><input type="radio" name="fCat" value="Blazers" /> Blazers</label>
+            <label><input type="radio" name="fCat" value="Ethnic" /> Ethnic</label>
+            <label><input type="radio" name="fCat" value="Footwear" /> Footwear</label>
+            <label><input type="radio" name="fCat" value="Accessories" /> Accessories</label>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h4>Curated Collection</h4>
+          <div class="filter-list" id="filterCollection">
+            <label><input type="radio" name="fCol" value="" checked /> All Collections</label>
+            <label><input type="radio" name="fCol" value="Office Tailoring" /> Office Tailoring</label>
+            <label><input type="radio" name="fCol" value="Royal Wedding" /> Royal Wedding</label>
+            <label><input type="radio" name="fCol" value="Weekend Linen" /> Weekend Linen</label>
+            <label><input type="radio" name="fCol" value="Street Luxury" /> Street Luxury</label>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h4>Price Range</h4>
+          <div class="filter-list" id="filterPrice">
+            <label><input type="radio" name="fPrice" value="" checked /> Any Price</label>
+            <label><input type="radio" name="fPrice" value="0-1999" /> Under ₹2,000</label>
+            <label><input type="radio" name="fPrice" value="2000-3999" /> ₹2,000 – ₹3,999</label>
+            <label><input type="radio" name="fPrice" value="4000-99999" /> ₹4,000 &amp; Above</label>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h4>Size</h4>
+          <div class="chip-wrap" id="filterSize">
+            <button class="chip" data-size="">All</button>
+            <button class="chip" data-size="S">S</button>
+            <button class="chip" data-size="M">M</button>
+            <button class="chip" data-size="L">L</button>
+            <button class="chip" data-size="XL">XL</button>
+            <button class="chip" data-size="30">30</button>
+            <button class="chip" data-size="32">32</button>
+            <button class="chip" data-size="34">34</button>
+            <button class="chip" data-size="40">40</button>
+            <button class="chip" data-size="9">UK 9</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h4>Discount</h4>
+          <div class="filter-list" id="filterDiscount">
+            <label><input type="radio" name="fDisc" value="" checked /> Any Discount</label>
+            <label><input type="radio" name="fDisc" value="25" /> 25% and above</label>
+            <label><input type="radio" name="fDisc" value="30" /> 30% and above</label>
+            <label><input type="radio" name="fDisc" value="33" /> 33% and above</label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Catalog -->
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h1 id="shopHeading" style="font-family:var(--font-display);font-size:2rem;">All Menswear</h1>
+            <span class="muted" id="shopCount">Loading styles...</span>
+          </div>
+          <select id="shopSort" class="size-select" style="padding:10px 14px;">
+            <option value="featured">Sort by: Featured</option>
+            <option value="rating">Sort by: Top Rated</option>
+            <option value="discount">Sort by: Biggest Discount</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+          </select>
+        </div>
+
+        <div class="product-grid" id="shopGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="siteFooter"></div>
+</body>
+</html>

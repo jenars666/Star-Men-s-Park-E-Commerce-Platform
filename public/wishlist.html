@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Wishlist — Star Men's Park</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/common.js" defer></script>
+  <script defer>
+    async function loadWishlistPage() {
+      const grid = document.getElementById('wishGrid');
+      if (!SMP.user) {
+        grid.innerHTML = `<p class="muted">Please <a href="#" onclick="openModal('authModal');return false;" style="color:#1d4ed8;font-weight:700;">login</a> to view your saved wishlist.</p>`;
+        return;
+      }
+      grid.innerHTML = SMP.wishlist.length
+        ? SMP.wishlist.map(renderProductCard).join('')
+        : `<p class="muted">Your wishlist is empty. <a href="shop.html" style="color:#1d4ed8;font-weight:700;">Browse menswear →</a></p>`;
+    }
+    window.onWishChanged = loadWishlistPage;
+    window.onAuthChanged = loadWishlistPage;
+    document.addEventListener('DOMContentLoaded', async () => { await initCommon(); await loadWishlistPage(); });
+  </script>
+</head>
+<body>
+  <div id="siteHeader"></div>
+  <main class="container" style="padding:32px 24px 64px;">
+    <h1 style="font-family:var(--font-display);font-size:2.2rem;margin-bottom:20px;">Saved Wishlist</h1>
+    <div class="product-grid" id="wishGrid"></div>
+  </main>
+  <div id="siteFooter"></div>
+</body>
+</html>

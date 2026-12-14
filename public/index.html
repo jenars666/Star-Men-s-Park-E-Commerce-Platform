@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star Men's Park — Luxury Menswear &amp; Tailoring</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/common.js" defer></script>
+  <script src="js/home.js" defer></script>
+</head>
+<body>
+  <div id="siteHeader"></div>
+
+  <!-- 3-Slide Editorial Hero Carousel -->
+  <section class="hero-carousel">
+    <div class="hero-slide active">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">AUTUMN / WINTER 2026</span>
+          <h1 class="hero-title">The Savile Tailoring &amp; Boardroom Edit.</h1>
+          <p class="hero-sub">Precision-cut wool blazers, Egyptian cotton Oxford shirts, and Goodyear-welted loafers engineered for modern distinction.</p>
+          <div class="hero-actions">
+            <a href="shop.html?collection=Office%20Tailoring" class="btn-gold">Explore Tailoring</a>
+            <a href="shop.html" class="btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.35);">View All 36 Styles</a>
+          </div>
+        </div>
+        <div class="hero-showcase">
+          <a href="product.html?id=15" class="hero-card">
+            <img src="images/blazer-savile.jpg" alt="Savile Blazer" />
+            <div class="hero-card-cap"><span>Savile Blazer</span><strong style="color:var(--gold);">₹4,999</strong></div>
+          </a>
+          <a href="product.html?id=1" class="hero-card">
+            <img src="images/shirt-oxford.jpg" alt="Royal Oxford Shirt" />
+            <div class="hero-card-cap"><span>Royal Oxford</span><strong style="color:var(--gold);">₹1,499</strong></div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-slide">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">ROYAL WEDDING COLLECTION</span>
+          <h1 class="hero-title">Regal Bandhgalas &amp; Silk Kurtas.</h1>
+          <p class="hero-sub">Hand-finished jacquard kurtas, Maharaja sherwanis, and antique-brass Jodhpur waistcoats for unforgettable celebrations.</p>
+          <div class="hero-actions">
+            <a href="shop.html?collection=Royal%20Wedding" class="btn-gold">Shop Wedding Edit</a>
+            <a href="shop.html?category=Ethnic" class="btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.35);">All Ethnic Wear</a>
+          </div>
+        </div>
+        <div class="hero-showcase">
+          <a href="product.html?id=20" class="hero-card">
+            <img src="images/ethnic-kurta.jpg" alt="Festive Kurta" />
+            <div class="hero-card-cap"><span>Festive Kurta</span><strong style="color:var(--gold);">₹2,499</strong></div>
+          </a>
+          <a href="product.html?id=21" class="hero-card">
+            <img src="images/ethnic-nehru.jpg" alt="Nehru Jacket" />
+            <div class="hero-card-cap"><span>Nehru Jacket</span><strong style="color:var(--gold);">₹2,899</strong></div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-slide">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">STREET LUXURY &amp; WEEKEND LINEN</span>
+          <h1 class="hero-title">Effortless Denim, Linen &amp; Court Sneakers.</h1>
+          <p class="hero-sub">12oz selvedge denim, breathable European linen shirts, and minimalist Nappa leather sneakers for off-duty style.</p>
+          <div class="hero-actions">
+            <a href="shop.html?collection=Street%20Luxury" class="btn-gold">Shop Street Luxury</a>
+            <a href="shop.html?collection=Weekend%20Linen" class="btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.35);">Weekend Linen</a>
+          </div>
+        </div>
+        <div class="hero-showcase">
+          <a href="product.html?id=10" class="hero-card">
+            <img src="images/trouser-denim.jpg" alt="Selvedge Denim" />
+            <div class="hero-card-cap"><span>Selvedge Denim</span><strong style="color:var(--gold);">₹2,199</strong></div>
+          </a>
+          <a href="product.html?id=26" class="hero-card">
+            <img src="images/footwear-sneakers.jpg" alt="Court Sneakers" />
+            <div class="hero-card-cap"><span>Court Sneakers</span><strong style="color:var(--gold);">₹2,799</strong></div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-dots" id="heroDots">
+      <button class="dot active" onclick="goSlide(0)"></button>
+      <button class="dot" onclick="goSlide(1)"></button>
+      <button class="dot" onclick="goSlide(2)"></button>
+    </div>
+  </section>
+
+  <!-- Shop by Category -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="product-brand">CATEGORIES</span>
+          <h2>Shop by Department</h2>
+        </div>
+        <a href="shop.html" class="section-link">Explore Full Catalog →</a>
+      </div>
+      <div class="cat-grid">
+        <a href="shop.html?category=Shirts" class="cat-tile"><img src="images/shirt-oxford.jpg" alt="Shirts" /><span>Shirts &amp; Polos</span></a>
+        <a href="shop.html?category=Trousers" class="cat-tile"><img src="images/trouser-chino.jpg" alt="Trousers" /><span>Chinos &amp; Denim</span></a>
+        <a href="shop.html?category=Blazers" class="cat-tile"><img src="images/blazer-savile.jpg" alt="Blazers" /><span>Blazers &amp; Suits</span></a>
+        <a href="shop.html?category=Ethnic" class="cat-tile"><img src="images/ethnic-kurta.jpg" alt="Ethnic" /><span>Ethnic &amp; Bandhgala</span></a>
+        <a href="shop.html?category=Footwear" class="cat-tile"><img src="images/footwear-loafers.jpg" alt="Footwear" /><span>Luxury Footwear</span></a>
+        <a href="shop.html?category=Accessories" class="cat-tile"><img src="images/acc-watch.jpg" alt="Accessories" /><span>Watches &amp; Belts</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Flash Deal Banner -->
+  <section class="container">
+    <div class="deal-banner">
+      <div>
+        <span class="hero-eyebrow">LIMITED TIME PRIVILEGE</span>
+        <h2 style="font-family:var(--font-display);font-size:2rem;margin:6px 0;">Extra 10% Off with Code <span style="color:var(--gold);">STAR10</span></h2>
+        <p class="muted" style="color:#cbd5e1;">Or use <strong>WELCOME200</strong> for flat ₹200 off orders above ₹1,000 via Razorpay UPI &amp; Cards.</p>
+      </div>
+      <div class="countdown" id="dealCountdown">
+        <div class="cd-box"><strong id="cdH">08</strong><span>Hours</span></div>
+        <div class="cd-box"><strong id="cdM">42</strong><span>Mins</span></div>
+        <div class="cd-box"><strong id="cdS">19</strong><span>Secs</span></div>
+      </div>
+      <a href="shop.html?min_discount=30" class="btn-gold">Shop 30%+ Off Deals</a>
+    </div>
+  </section>
+
+  <!-- Trending Now -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="product-brand">MOST COVETED</span>
+          <h2>Trending Menswear</h2>
+        </div>
+        <a href="shop.html?sort=rating" class="section-link">View Top Rated →</a>
+      </div>
+      <div class="product-grid" id="trendingGrid"></div>
+    </div>
+  </section>
+
+  <!-- Curated Collections -->
+  <section class="section section-ivory">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="product-brand">THE LOOKBOOK</span>
+          <h2>Curated Style Edits</h2>
+        </div>
+      </div>
+      <div class="collections-grid">
+        <a href="shop.html?collection=Office%20Tailoring" class="collection-card">
+          <img src="images/blazer-savile.jpg" alt="Office Tailoring" />
+          <div class="collection-overlay"><span>POWER DRESSING</span><h3>Office Tailoring</h3></div>
+        </a>
+        <a href="shop.html?collection=Royal%20Wedding" class="collection-card">
+          <img src="images/ethnic-kurta.jpg" alt="Royal Wedding" />
+          <div class="collection-overlay"><span>CELEBRATIONS</span><h3>Royal Wedding</h3></div>
+        </a>
+        <a href="shop.html?collection=Weekend%20Linen" class="collection-card">
+          <img src="images/shirt-linen.jpg" alt="Weekend Linen" />
+          <div class="collection-overlay"><span>RESORT &amp; CASUAL</span><h3>Weekend Linen</h3></div>
+        </a>
+        <a href="shop.html?collection=Street%20Luxury" class="collection-card">
+          <img src="images/footwear-sneakers.jpg" alt="Street Luxury" />
+          <div class="collection-overlay"><span>URBAN EDGE</span><h3>Street Luxury</h3></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div id="siteFooter"></div>
+</body>
+</html>

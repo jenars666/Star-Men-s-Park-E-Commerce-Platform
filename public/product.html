@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details — Star Men's Park</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/common.js" defer></script>
+  <script src="js/product.js" defer></script>
+</head>
+<body>
+  <div id="siteHeader"></div>
+
+  <main class="container">
+    <div style="padding:20px 0 0;font-size:0.86rem;" class="muted" id="pdpBreadcrumb">
+      <a href="index.html">Home</a> / <a href="shop.html">Shop</a>
+    </div>
+
+    <div class="pdp-grid" id="pdpContainer"></div>
+
+    <!-- Reviews Section -->
+    <section style="padding:28px 0 40px;border-top:1px solid var(--border);">
+      <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:32px;align-items:start;" id="reviewsLayout">
+        <div>
+          <h2 style="font-family:var(--font-display);font-size:1.8rem;margin-bottom:14px;">Customer Reviews</h2>
+          <div id="reviewsList" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+        <div class="bag-card">
+          <h3>Write a Review</h3>
+          <form id="reviewForm" class="form-stack" style="padding:0;">
+            <label>Rating
+              <select id="revRating">
+                <option value="5">5 ★ — Exceptional</option>
+                <option value="4">4 ★ — Very Good</option>
+                <option value="3">3 ★ — Good</option>
+                <option value="2">2 ★ — Fair</option>
+                <option value="1">1 ★ — Poor</option>
+              </select>
+            </label>
+            <label>Review Title<input type="text" id="revTitle" required placeholder="e.g. Tailored fit & crisp fabric" /></label>
+            <label>Your Experience<textarea id="revComment" rows="3" required placeholder="Share your thoughts on fit, fabric, and finish..."></textarea></label>
+            <button type="submit" class="btn-dark">Submit Review</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Similar Products -->
+    <section style="padding:28px 0 56px;border-top:1px solid var(--border);">
+      <h2 style="font-family:var(--font-display);font-size:1.9rem;margin-bottom:20px;">Similar Styles</h2>
+      <div class="product-grid" id="similarGrid"></div>
+    </section>
+  </main>
+
+  <!-- Size Guide Modal -->
+  <div class="modal" id="sizeGuideModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Menswear Size Guide (Inches)</h3>
+        <button class="close-btn" onclick="closeModals()">&times;</button>
+      </div>
+      <div style="padding:18px 20px;">
+        <table class="sql-table">
+          <thead><tr><th>Size</th><th>Chest</th><th>Shoulder</th><th>Waist</th></tr></thead>
+          <tbody>
+            <tr><td>S / 38</td><td>38"</td><td>17.0"</td><td>30"</td></tr>
+            <tr><td>M / 40</td><td>40"</td><td>17.8"</td><td>32"</td></tr>
+            <tr><td>L / 42</td><td>42"</td><td>18.5"</td><td>34"</td></tr>
+            <tr><td>XL / 44</td><td>44"</td><td>19.2"</td><td>36"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="siteFooter"></div>
+</body>
+</html>
