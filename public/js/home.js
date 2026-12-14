@@ -29,12 +29,20 @@ async function loadTrending() {
   $('trendingGrid').innerHTML = top8.map(renderProductCard).join('');
 }
 
-window.onWishChanged = loadTrending;
-window.onAuthChanged = loadTrending;
+function renderRecentlyViewed() {
+  const list = getRecentlyViewed();
+  if (!list.length || !$('recentSection')) return;
+  $('recentSection').classList.remove('hidden');
+  $('recentGrid').innerHTML = list.map(renderProductCard).join('');
+}
+
+window.onWishChanged = () => { loadTrending(); renderRecentlyViewed(); };
+window.onAuthChanged = () => { loadTrending(); renderRecentlyViewed(); };
 
 document.addEventListener('DOMContentLoaded', async () => {
   await initCommon();
   await loadTrending();
+  renderRecentlyViewed();
   startCountdown();
   setInterval(() => window.goSlide(slideIdx + 1), 6000);
 });

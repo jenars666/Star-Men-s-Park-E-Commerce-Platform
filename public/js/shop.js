@@ -10,6 +10,8 @@ const filters = {
   size: '',
   min_discount: '',
   sort: 'featured',
+  page: 1,
+  limit: 12,
 };
 
 function readUrlParams() {
@@ -46,12 +48,53 @@ async function fetchCatalog() {
   const heading = titleParts.length ? titleParts.join(' • ') : 'All Menswear';
   $('shopHeading').textContent = heading;
   $('shopBreadcrumb').textContent = heading;
-  $('shopCount').textContent = `${data.products.length} styles found`;
+  $('shopCount').textContent = `${data.total} styles found (Page ${data.page} of ${data.total_pages})`;
 
+  renderActiveFilters();
   $('shopGrid').innerHTML = data.products.length
     ? data.products.map(renderProductCard).join('')
     : '<p class="muted">No products match your selected filters. Try clearing some filters.</p>';
+  renderPagination(data.page, data.total_pages);
 }
+
+function renderActiveFilters() {
+  const pills = [];
+  if (filters.category && filters.category !== 'All') pills.push(['category', filters.category]);
+  if (filters.subcategory) pills.push(['subcategory', filters.subcategory]);
+  if (filters.collection) pills.push(['collection', filters.collection]);
+  if (filters.search) pills.push(['search', `"${filters.search}"`]);
+  if (filters.size) pills.push(['size', `Size ${filters.size}`]);
+  if (filters.min_discount) pills.push(['min_discount', `${filters.min_discount}%+ OFF`]);
+  if (filters.min_price || filters.max_price) pills.push(['price', `₹${filters.min_price || 0}–₹${filters.max_price || '∞'}`]);
+
+  $('activeFilters').innerHTML = pills
+    .map(([k, label]) => `<span class="filter-pill">${label} <button onclick="removeFilter('${k}')">&times;</button></span>`)
+    .join('');
+}
+
+window.removeFilter = (key) => {
+  if (key === 'category') { filters.category = 'All'; filters.subcategory = ''; }
+  else if (key === 'price') { filters.min_price = ''; filters.max_price = ''; }
+  else filters[key] = '';
+  filters.page = 1;
+  fetchCatalog();
+};
+
+function renderPagination(page, totalPages) {
+  if (totalPages <= 1) { $('paginationBar').innerHTML = ''; return; }
+  let html = `<button class="page-btn" ${page <= 1 ? 'disabled' : ''} onclick="goPage(${page - 1})">← Prev</button>`;
+  for (let i = 1; i <= totalPages; i++) {
+    html += `<button class="page-btn ${i === page ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  html += `<button class="page-btn" ${page >= totalPages ? 'disabled' : ''} onclick="goPage(${page + 1})">Next →</button>`;
+  $('paginationBar').innerHTML = html;
+}
+
+window.goPage = (p) => {
+  filters.page = p;
+  fetchCatalog();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
 
 window.clearAllFilters = () => {
   Object.assign(filters, {
@@ -79,11 +122,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('filterCategory').addEventListener('change', (e) => {
     filters.category = e.target.value;
     filters.subcategory = '';
+    filters.page = 1;
     fetchCatalog();
   });
 
   $('filterCollection').addEventListener('change', (e) => {
     filters.collection = e.target.value;
+    filters.page = 1;
     fetchCatalog();
   });
 
@@ -97,11 +142,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       filters.min_price = lo;
       filters.max_price = hi;
     }
+    filters.page = 1;
     fetchCatalog();
   });
 
   $('filterDiscount').addEventListener('change', (e) => {
     filters.min_discount = e.target.value;
+    filters.page = 1;
     fetchCatalog();
   });
 
@@ -110,11 +157,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelectorAll('#filterSize .chip').forEach((c) => c.classList.remove('active'));
     e.target.classList.add('active');
     filters.size = e.target.dataset.size;
+    filters.page = 1;
     fetchCatalog();
   });
 
   $('shopSort').addEventListener('change', (e) => {
     filters.sort = e.target.value;
+    filters.page = 1;
     fetchCatalog();
   });
 });

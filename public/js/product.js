@@ -6,6 +6,7 @@ let selectedSize = '';
 async function loadProductDetail() {
   const data = await api(`/api/products/${pid}`);
   const p = data.product;
+  trackRecentlyViewed(p);
   const discount = Math.round(((p.original_price - p.price) / p.original_price) * 100);
   const sizes = p.sizes.split(',');
   if (!selectedSize) selectedSize = sizes[0];
@@ -26,7 +27,8 @@ async function loadProductDetail() {
       <h1 class="pdp-title">${p.name}</h1>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
         <span class="rating-pill" style="position:static;">${p.rating} ★ | ${p.review_count} Ratings</span>
-        <span class="muted">${p.stock} units in stock</span>
+        ${p.stock <= 15 ? `<span class="urgency-tag">Only ${p.stock} left in stock!</span>` : `<span class="muted">${p.stock} units in stock</span>`}
+        <button class="btn-outline" style="margin-left:auto;padding:4px 10px;font-size:0.78rem;" onclick="shareProduct()">Share</button>
       </div>
       <div class="price-row" style="margin-bottom:16px;">
         <span class="price-now" style="font-size:1.75rem;">₹${p.price.toLocaleString('en-IN')}</span>
@@ -45,9 +47,10 @@ async function loadProductDetail() {
         </div>
       </div>
 
-      <div style="display:flex;gap:12px;margin-bottom:20px;">
-        <button class="btn-gold" style="flex:1;padding:13px;" onclick="quickAddBag(${p.id}, selectedSize)">Add to Shopping Bag</button>
-        <button class="btn-outline" style="padding:13px 20px;" onclick="toggleWish(${p.id}, loadProductDetail)">${wished ? '♥ Saved' : '♡ Wishlist'}</button>
+      <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+        <button class="btn-gold" style="flex:1;padding:13px;" onclick="quickAddBag(${p.id}, selectedSize)">Add to Bag</button>
+        <button class="btn-dark" style="flex:1;padding:13px;" onclick="buyNow(${p.id})">Buy Now</button>
+        <button class="btn-outline" style="padding:13px 18px;" onclick="toggleWish(${p.id}, loadProductDetail)">${wished ? '♥ Saved' : '♡'}</button>
       </div>
 
       <div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;">
@@ -86,6 +89,25 @@ window.pickSize = (s, btn) => {
   selectedSize = s;
   document.querySelectorAll('#pdpSizes .chip').forEach((c) => c.classList.remove('active'));
   btn.classList.add('active');
+};
+
+window.buyNow = async (productId) => {
+  if (!SMP.user) {
+    openModal('authModal');
+    showToast('Please login first to continue to checkout.');
+    return;
+  }
+  await quickAddBag(productId, selectedSize);
+  window.location.href = 'bag.html';
+};
+
+window.shareProduct = async () => {
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    showToast('Product link copied to clipboard!');
+  } catch {
+    showToast('Copy URL from address bar to share.');
+  }
 };
 
 window.checkPin = () => {

@@ -1,6 +1,7 @@
 """Star Men's Park — E-Commerce Platform Backend (Python + SQLite + Razorpay API)."""
 
 import base64
+import gzip
 import hashlib
 import hmac
 import json
@@ -41,9 +42,11 @@ def verify_password(password: str, stored: str) -> bool:
 
 
 def get_db() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=15)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA synchronous = NORMAL")
     return conn
 
 
@@ -123,8 +126,15 @@ class StarMensParkHandler(BaseHTTPRequestHandler):
         pass
 
     def send_json(self, status: int, data: dict | list) -> None:
-        body = json.dumps(data).encode("utf-8")
-        self.send_response(status)
+        raw = json.dumps(data).encode("utf-8")
+        accept_enc = self.headers.get("Accept-Encoding", "")
+        if "gzip" in accept_enc and len(raw) > 512:
+            body = gzip.compress(raw)
+            self.send_response(status)
+            self.send_header("Content-Encoding", "gzip")
+        else:
+            body = raw
+            self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -197,6 +207,8 @@ class StarMensParkHandler(BaseHTTPRequestHandler):
             return self.handle_validate_coupon()
         if path == "/api/addresses":
             return self.handle_add_address()
+        if path == "/api/newsletter":
+            return self.handle_newsletter()
         if path.startswith("/api/products/") and path.endswith("/reviews"):
             pid = path.removeprefix("/api/products/").removesuffix("/reviews").strip("/")
             if pid.isdigit():
@@ -228,6 +240,10 @@ class StarMensParkHandler(BaseHTTPRequestHandler):
         content = file_path.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", mime or "application/octet-stream")
+        if file_path.suffix in (".jpg", ".png", ".css", ".js"):
+            self.send_header("Cache-Control", "public, max-age=86400")
+        else:
+            self.send_header("Cache-Control", "no-cache")
         self.send_header("Content-Length", str(len(content)))
         self.end_headers()
         self.wfile.write(content)
@@ -280,10 +296,40 @@ class StarMensParkHandler(BaseHTTPRequestHandler):
         }
         sql += order_map.get(sort, " ORDER BY id ASC")
 
+        page_str = query.get("page", [""])[0].strip()
+        limit_str = query.get("limit", [""])[0].strip()
+
         with get_db() as conn:
             rows = conn.execute(sql, params).fetchall()
-            products = [dict(r) for r in rows]
-        self.send_json(200, {"products": products})
+            all_products = [dict(r) for r in rows]
+
+        total = len(all_products)
+        if page_str.isdigit() or limit_str.isdigit():
+            page = max(1, int(page_str) if page_str.isdigit() else 1)
+            limit = max(1, min(48, int(limit_str) if limit_str.isdigit() else 12))
+            start = (page - 1) * limit
+            products = all_products[start : start + limit]
+            total_pages = max(1, (total + limit - 1) // limit)
+        else:
+            page = 1
+            total_pages = 1
+            products = all_products
+
+        self.send_json(200, {
+            "products": products,
+            "total": total,
+            "page": page,
+            "total_pages": total_pages,
+        })
+
+    def handle_newsletter(self) -> None:
+        body = self.read_json()
+        email = (body.get("email") or "").strip().lower()
+        if not email or "@" not in email or "." not in email:
+            return self.send_json(400, {"error": "Please enter a valid email address."})
+        with get_db() as conn:
+            conn.execute("INSERT OR IGNORE INTO newsletter_subscribers (email) VALUES (?)", (email,))
+        self.send_json(201, {"ok": True, "message": "Subscribed! Enjoy early access & VIP drops."})
 
     def handle_get_product_detail(self, product_id: int) -> None:
         with get_db() as conn:

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account &amp; Addresses — Star Men's Park</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/common.js" defer></script>
+  <script defer>
+    async function loadAccountPage() {
+      const box = document.getElementById('accountContainer');
+      if (!SMP.user) {
+        box.innerHTML = `<div class="bag-card"><p class="muted">Please <a href="#" onclick="openModal('authModal');return false;" style="color:#1d4ed8;font-weight:700;">login</a> to manage your profile and saved addresses.</p></div>`;
+        return;
+      }
+      const [addrData, ordData] = await Promise.all([api('/api/addresses'), api('/api/orders')]);
+      const totalSpend = ordData.orders.filter((o) => o.status === 'PAID').reduce((s, o) => s + o.total_amount, 0);
+      const tier = totalSpend >= 10000 ? 'Royal Gold Member' : 'Star Club Member';
+
+      box.innerHTML = `
+        <div class="bag-layout" style="padding:0;">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="bag-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <span class="product-brand">${tier}</span>
+                  <h2 style="font-family:var(--font-display);font-size:1.9rem;">${SMP.user.name}</h2>
+                  <p class="muted">${SMP.user.email} • ${SMP.user.phone || 'No phone added'}</p>
+                </div>
+                <div style="text-align:right;">
+                  <small class="muted">Total Orders</small>
+                  <strong style="display:block;font-size:1.4rem;">${ordData.orders.length}</strong>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;">
+                <a href="orders.html" class="btn-dark">View Orders</a>
+                <a href="wishlist.html" class="btn-outline">View Wishlist</a>
+              </div>
+            </div>
+
+            <div class="bag-card">
+              <h3>Saved Delivery Addresses (${addrData.addresses.length})</h3>
+              ${addrData.addresses.length
+                ? addrData.addresses.map((a) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border);border-radius:10px;">
+                    <div>
+                      <strong>${a.label} — ${a.full_name}</strong> (${a.phone})
+                      <div class="muted">${a.street}, ${a.city} - ${a.pincode}</div>
+                    </div>
+                    <button class="btn-outline" style="padding:5px 10px;font-size:0.78rem;" onclick="delAddr(${a.id})">Delete</button>
+                  </div>`).join('')
+                : '<p class="muted">No saved addresses yet.</p>'}
+            </div>
+          </div>
+
+          <div class="bag-card">
+            <h3>Add New Address</h3>
+            <form id="addAddrForm" class="form-stack" style="padding:0;">
+              <label>Label<select id="addrLabel"><option>Home</option><option>Office</option><option>Other</option></select></label>
+              <label>Full Name<input type="text" id="addrName" required value="${SMP.user.name}" /></label>
+              <label>Phone<input type="tel" id="addrPhone" required value="${SMP.user.phone || ''}" /></label>
+              <label>Street / Flat<input type="text" id="addrStreet" required placeholder="42 Indiranagar 100ft Road" /></label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <label>City<input type="text" id="addrCity" required placeholder="Bengaluru" /></label>
+                <label>PIN Code<input type="text" id="addrPin" required maxlength="6" placeholder="560038" /></label>
+              </div>
+              <button type="submit" class="btn-gold">Save Address</button>
+            </form>
+          </div>
+        </div>`;
+
+      document.getElementById('addAddrForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await api('/api/addresses', {
+          method: 'POST',
+          body: JSON.stringify({
+            label: document.getElementById('addrLabel').value,
+            full_name: document.getElementById('addrName').value,
+            phone: document.getElementById('addrPhone').value,
+            street: document.getElementById('addrStreet').value,
+            city: document.getElementById('addrCity').value,
+            pincode: document.getElementById('addrPin').value,
+          }),
+        });
+        showToast('Delivery address saved!');
+        loadAccountPage();
+      });
+    }
+
+    window.delAddr = async (id) => {
+      await api(`/api/addresses/${id}`, { method: 'DELETE' });
+      showToast('Address removed.');
+      loadAccountPage();
+    };
+
+    window.onAuthChanged = loadAccountPage;
+    document.addEventListener('DOMContentLoaded', async () => { await initCommon(); await loadAccountPage(); });
+  </script>
+</head>
+<body>
+  <div id="siteHeader"></div>
+  <main class="container" style="padding:32px 24px 64px;">
+    <h1 style="font-family:var(--font-display);font-size:2.2rem;margin-bottom:20px;">My Account</h1>
+    <div id="accountContainer"></div>
+  </main>
+  <div id="siteFooter"></div>
+</body>
+</html>

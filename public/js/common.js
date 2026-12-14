@@ -95,11 +95,13 @@ function injectChrome() {
               </div>`
             ).join('')}
           </div>
-          <form class="search-wrap" id="globalSearchForm">
+          <form class="search-wrap" id="globalSearchForm" autocomplete="off">
             <input type="text" id="globalSearchInput" placeholder="Search shirts, blazers, sherwanis..." />
+            <div class="search-dropdown" id="searchDropdown"></div>
           </form>
           <div class="nav-actions">
             <button class="nav-pill" id="btnAnalytics">SQL</button>
+            <a href="account.html" class="nav-pill">Account</a>
             <a href="orders.html" class="nav-pill">Orders</a>
             <a href="wishlist.html" class="nav-pill">Wishlist <span class="badge" id="navWishCount">0</span></a>
             <a href="bag.html" class="nav-pill nav-pill-gold">Bag <span class="badge badge-dark" id="navBagCount">0</span></a>
@@ -117,7 +119,11 @@ function injectChrome() {
           <div class="footer-grid">
             <div>
               <div class="brand" style="margin-bottom:10px;"><span class="brand-star">★</span><span>STAR MEN'S PARK</span></div>
-              <p class="muted" style="color:#94a3b8;">Luxury Indian &amp; contemporary menswear crafted for boardrooms, weddings, and effortless weekends.</p>
+              <p class="muted" style="color:#94a3b8;margin-bottom:14px;">Trusted by 1,00,000+ men across India for boardroom tailoring, wedding heritage, and weekend luxury.</p>
+              <form id="newsletterForm" style="display:flex;gap:8px;">
+                <input type="email" id="newsletterEmail" required placeholder="Join VIP Club (email)" style="flex:1;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#161e2e;color:#fff;font-size:0.84rem;" />
+                <button type="submit" class="btn-gold" style="padding:9px 14px;font-size:0.82rem;">Join</button>
+              </form>
             </div>
             <div>
               <h4>Shop Categories</h4>
@@ -312,9 +318,66 @@ window.openAnalyticsModal = async () => {
   openModal('analyticsModal');
 };
 
+function trackRecentlyViewed(product) {
+  if (!product || !product.id) return;
+  let list = JSON.parse(localStorage.getItem('smp_recent') || '[]');
+  list = [product, ...list.filter((p) => p.id !== product.id)].slice(0, 4);
+  localStorage.setItem('smp_recent', JSON.stringify(list));
+}
+
+function getRecentlyViewed() {
+  return JSON.parse(localStorage.getItem('smp_recent') || '[]');
+}
+
 async function initCommon() {
   injectChrome();
   await syncUserState();
+
+  let searchTimer = null;
+  $('globalSearchInput')?.addEventListener('input', (e) => {
+    clearTimeout(searchTimer);
+    const q = e.target.value.trim();
+    const dd = $('searchDropdown');
+    if (q.length < 2) {
+      dd?.classList.remove('open');
+      return;
+    }
+    searchTimer = setTimeout(async () => {
+      const data = await api(`/api/products?search=${encodeURIComponent(q)}&limit=5`);
+      if (!data.products.length) {
+        dd.innerHTML = '<div style="padding:10px 12px;" class="muted">No matching styles found.</div>';
+      } else {
+        dd.innerHTML = data.products
+          .map(
+            (p) => `
+            <a href="product.html?id=${p.id}" class="search-item">
+              <img src="${p.image_url}" alt="${p.name}" />
+              <div style="flex:1;"><strong>${p.name}</strong><div class="muted" style="font-size:0.76rem;">${p.brand} • ₹${p.price.toLocaleString('en-IN')}</div></div>
+            </a>`
+          )
+          .join('');
+      }
+      dd.classList.add('open');
+    }, 180);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#globalSearchForm')) $('searchDropdown')?.classList.remove('open');
+  });
+
+  $('newsletterForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const res = await api('/api/newsletter', {
+        method: 'POST',
+        body: JSON.stringify({ email: $('newsletterEmail').value }),
+      });
+      $('newsletterEmail').value = '';
+      showToast(res.message);
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
 
   $('globalSearchForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
